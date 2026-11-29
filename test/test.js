@@ -1,37 +1,43 @@
+'use strict'
 
-var assert = require('assert')
-var typeis = require('..')
+// type-is 2.1.0's own tests (test/test.js, on mocha), moved to node:test.
+// Every test is kept; the ones added for this fork are at the end.
+
+const { describe, it } = require('node:test')
+
+const assert = require('node:assert')
+const typeis = require('..')
 
 describe('typeis(req, types)', function () {
   it('should ignore params', function () {
-    var req = createRequest('text/html; charset=utf-8')
+    const req = createRequest('text/html; charset=utf-8')
     assert.strictEqual(typeis(req, ['text/*']), 'text/html')
   })
 
   it('should ignore params LWS', function () {
-    var req = createRequest('text/html ; charset=utf-8')
+    const req = createRequest('text/html ; charset=utf-8')
     assert.strictEqual(typeis(req, ['text/*']), 'text/html')
   })
 
   it('should ignore casing', function () {
-    var req = createRequest('text/HTML')
+    const req = createRequest('text/HTML')
     assert.strictEqual(typeis(req, ['text/*']), 'text/html')
   })
 
   it('should fail invalid type', function () {
-    var req = createRequest('text/html**')
+    const req = createRequest('text/html**')
     assert.strictEqual(typeis(req, ['text/*']), false)
   })
 
   it('should not match invalid type', function () {
-    var req = createRequest('text/html')
+    const req = createRequest('text/html')
     assert.strictEqual(typeis(req, ['text/html/']), false)
     assert.strictEqual(typeis(req, [undefined, null, true, function () {}]), false)
   })
 
   describe('when no body is given', function () {
     it('should return null', function () {
-      var req = { headers: {} }
+      const req = { headers: {} }
 
       assert.strictEqual(typeis(req), null)
       assert.strictEqual(typeis(req, ['image/*']), null)
@@ -41,7 +47,7 @@ describe('typeis(req, types)', function () {
 
   describe('when no content type is given', function () {
     it('should return false', function () {
-      var req = createRequest()
+      const req = createRequest()
       assert.strictEqual(typeis(req), false)
       assert.strictEqual(typeis(req, ['image/*']), false)
       assert.strictEqual(typeis(req, ['text/*', 'image/*']), false)
@@ -50,14 +56,14 @@ describe('typeis(req, types)', function () {
 
   describe('give no types', function () {
     it('should return the mime type', function () {
-      var req = createRequest('image/png')
+      const req = createRequest('image/png')
       assert.strictEqual(typeis(req), 'image/png')
     })
   })
 
   describe('given one type', function () {
     it('should return the type or false', function () {
-      var req = createRequest('image/png')
+      const req = createRequest('image/png')
 
       assert.strictEqual(typeis(req, ['png']), 'png')
       assert.strictEqual(typeis(req, ['.png']), '.png')
@@ -78,7 +84,7 @@ describe('typeis(req, types)', function () {
 
   describe('given multiple types', function () {
     it('should return the first match or false', function () {
-      var req = createRequest('image/png')
+      const req = createRequest('image/png')
 
       assert.strictEqual(typeis(req, ['png']), 'png')
       assert.strictEqual(typeis(req, '.png'), '.png')
@@ -96,7 +102,7 @@ describe('typeis(req, types)', function () {
 
   describe('given +suffix', function () {
     it('should match suffix types', function () {
-      var req = createRequest('application/vnd+json')
+      const req = createRequest('application/vnd+json')
 
       assert.strictEqual(typeis(req, '+json'), 'application/vnd+json')
       assert.strictEqual(typeis(req, 'application/vnd+json'), 'application/vnd+json')
@@ -120,14 +126,14 @@ describe('typeis(req, types)', function () {
     })
 
     it('should not match body-less request', function () {
-      var req = { headers: { 'content-type': 'text/html' } }
+      const req = { headers: { 'content-type': 'text/html' } }
       assert.strictEqual(typeis(req, '*/*'), null)
     })
   })
 
   describe('when Content-Type: application/x-www-form-urlencoded', function () {
     it('should match "urlencoded"', function () {
-      var req = createRequest('application/x-www-form-urlencoded')
+      const req = createRequest('application/x-www-form-urlencoded')
 
       assert.strictEqual(typeis(req, ['urlencoded']), 'urlencoded')
       assert.strictEqual(typeis(req, ['json', 'urlencoded']), 'urlencoded')
@@ -137,13 +143,13 @@ describe('typeis(req, types)', function () {
 
   describe('when Content-Type: multipart/form-data', function () {
     it('should match "multipart/*"', function () {
-      var req = createRequest('multipart/form-data')
+      const req = createRequest('multipart/form-data')
 
       assert.strictEqual(typeis(req, ['multipart/*']), 'multipart/form-data')
     })
 
     it('should match "multipart"', function () {
-      var req = createRequest('multipart/form-data')
+      const req = createRequest('multipart/form-data')
 
       assert.strictEqual(typeis(req, ['multipart']), 'multipart')
     })
@@ -153,24 +159,24 @@ describe('typeis(req, types)', function () {
 describe('typeis.hasBody(req)', function () {
   describe('content-length', function () {
     it('should indicate body', function () {
-      var req = { headers: { 'content-length': '1' } }
+      const req = { headers: { 'content-length': '1' } }
       assert.strictEqual(typeis.hasBody(req), true)
     })
 
     it('should be true when 0', function () {
-      var req = { headers: { 'content-length': '0' } }
+      const req = { headers: { 'content-length': '0' } }
       assert.strictEqual(typeis.hasBody(req), true)
     })
 
     it('should be false when bogus', function () {
-      var req = { headers: { 'content-length': 'bogus' } }
+      const req = { headers: { 'content-length': 'bogus' } }
       assert.strictEqual(typeis.hasBody(req), false)
     })
   })
 
   describe('transfer-encoding', function () {
     it('should indicate body', function () {
-      var req = { headers: { 'transfer-encoding': 'chunked' } }
+      const req = { headers: { 'transfer-encoding': 'chunked' } }
       assert.strictEqual(typeis.hasBody(req), true)
     })
   })
@@ -178,8 +184,7 @@ describe('typeis.hasBody(req)', function () {
 
 describe('typeis.is(mediaType, types)', function () {
   it('should ignore params', function () {
-    assert.strictEqual(typeis.is('text/html; charset=utf-8', ['text/*']),
-      'text/html')
+    assert.strictEqual(typeis.is('text/html; charset=utf-8', ['text/*']), 'text/html')
   })
 
   it('should ignore casing', function () {
@@ -191,7 +196,7 @@ describe('typeis.is(mediaType, types)', function () {
   })
 
   it('should not match invalid type', function () {
-    var req = createRequest('text/html')
+    const req = createRequest('text/html')
     assert.strictEqual(typeis(req, ['text/html/']), false)
     assert.strictEqual(typeis(req, [undefined, null, true, function () {}]), false)
   })
@@ -295,14 +300,14 @@ describe('typeis.is(mediaType, types)', function () {
 
   describe('when give request object', function () {
     it('should use the content-type header', function () {
-      var req = createRequest('image/png')
+      const req = createRequest('image/png')
 
       assert.strictEqual(typeis.is(req, ['png']), 'png')
       assert.strictEqual(typeis.is(req, ['jpeg']), false)
     })
 
     it('should not check for body', function () {
-      var req = { headers: { 'content-type': 'text/html' } }
+      const req = { headers: { 'content-type': 'text/html' } }
 
       assert.strictEqual(typeis.is(req, ['html']), 'html')
       assert.strictEqual(typeis.is(req, ['jpeg']), false)
@@ -355,7 +360,10 @@ describe('typeis.normalize(type)', function () {
     assert.strictEqual(typeis.normalize([]), false)
     assert.strictEqual(typeis.normalize(42), false)
     assert.strictEqual(typeis.normalize(null), false)
-    assert.strictEqual(typeis.normalize(function () {}), false)
+    assert.strictEqual(
+      typeis.normalize(function () {}),
+      false
+    )
   })
 
   it('should return media type for extension', function () {
@@ -388,7 +396,18 @@ describe('typeis.normalize(type)', function () {
   })
 })
 
-function createRequest (type) {
+// added for this fork
+
+describe('typeis.match(expected, actual), edge cases', function () {
+  it('should match a suffix wildcard when the subtype is only the suffix', function () {
+    assert.strictEqual(typeis.match('*/*+json', 'application/+json'), true)
+    assert.strictEqual(typeis.match('application/*+json', 'application/+json'), true)
+    assert.strictEqual(typeis.match('*/*+json', 'application/json'), false)
+    assert.strictEqual(typeis.match('*/*+json', 'application/x+json+'), false)
+  })
+})
+
+function createRequest(type) {
   return {
     headers: {
       'content-type': type || undefined,

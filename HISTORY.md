@@ -1,3 +1,34 @@
+2.1.1-fork.0 / unreleased
+=========================
+
+  * Fork of type-is 2.1.0 (jshttp/type-is, by Jonathan Ong, Douglas
+    Christopher Wilson and contributors) at abedmurrar/type-is, with the
+    same results and the same errors
+  * Strict TypeScript in `src/`, compiled by tsc to CommonJS `index.js`
+    (`module.exports = typeofrequest` with `is`, `hasBody`, `normalize` and
+    `match`, in 2.1.0's order), and a hand-written `index.d.ts` in the shape
+    of `@types/type-is`
+  * No `any`; the flattened types are rest parameters instead of `arguments`
+  * `import` sees the same names as in 2.1.0 (`default`, `hasBody`, `is`,
+    `match`, `module.exports` and `normalize`, no `__esModule`)
+  * Requires Node.js 22 or newer
+  * No `var` (Biome's `noVar` rule), in the source, the tests and the README
+  * deps: the same as 2.1.0 (`content-type@^2.0.0`, `media-typer@^1.1.0`,
+    `mime-types@^3.0.0`)
+  * Tests: 2.1.0's mocha suite on `node:test`, plus a property test against
+    type-is 2.1.0
+  * CI: Node.js 22, 24 and 26 on Linux and Windows, 100% coverage, lint and
+    types
+  * Tooling: Biome, TypeScript 7; ESLint, mocha, nyc, Coveralls and the
+    CodeQL and Scorecard workflows are gone
+
+2.1.0 / 2026-05-13
+==================
+
+  * Upstream's notes for this one are its GitHub release, not this file:
+    https://github.com/jshttp/type-is/releases/tag/v2.1.0 ("Upgraded to
+    `content-type@2` for faster parsing")
+
 2.0.1 / 2025-03-27
 ==========
 
