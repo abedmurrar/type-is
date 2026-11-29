@@ -1,8 +1,9 @@
 // The hand-written index.d.ts and the implementation's types must describe
-// the same module: each is assignable to the other. src/index.ts is a
-// script (see the comment at its top), so its types are global here.
+// the same module: each is assignable to the other.
 import typeis = require('..')
 import type { IncomingMessage } from 'node:http'
+import type { HasBody, Is, Match, Normalize, TypeOfRequest } from '../src/index'
+import implementation = require('../src/index')
 
 // the module: typeis(req, types) and its four properties
 type TypeIs = TypeOfRequest & { is: Is; hasBody: HasBody; normalize: Normalize; match: Match }
@@ -45,3 +46,8 @@ typeis.is(42, ['html'])
 typeis.match('text/*', false)
 // @ts-expect-error hasBody takes a request
 typeis.hasBody({})
+
+// the function itself, against its public type (src/index.ts checks the
+// four properties with `satisfies`)
+const implementationChecked: TypeOfRequest = implementation
+void implementationChecked

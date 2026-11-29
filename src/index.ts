@@ -7,35 +7,8 @@
 
 'use strict'
 
-// A script, not an ES module: no import or export statements. tsc marks the
-// `exports` of an ES module with `__esModule`, and Node.js's loader then
-// lists `__esModule` among the names `import` sees; 2.1.0 has no such name.
-// The types below are global to whatever compiles this file: test/types.ts
-// does, to check index.d.ts against them.
-
 /** A request, as @types/type-is and index.d.ts type it. */
 type IncomingMessage = import('node:http').IncomingMessage
-
-/** The type of `typeis(req, types)`, the function this module exports. */
-interface TypeOfRequest {
-  (request: IncomingMessage, types: string[]): string | false | null
-  (request: IncomingMessage, ...types: string[]): string | false | null
-}
-
-/** The type of `typeis.is(mediaType, types)`. */
-interface Is {
-  (mediaType: string, types: string[]): string | false
-  (mediaType: string, ...types: string[]): string | false
-}
-
-/** The type of `typeis.hasBody(req)`. */
-type HasBody = (request: IncomingMessage) => boolean
-
-/** The type of `typeis.normalize(type)`. */
-type Normalize = (type: string) => string | false
-
-/** The type of `typeis.match(expected, actual)`. */
-type Match = (expected: false | string, actual: string) => boolean
 
 /**
  * A request, as this module reads it: only its headers.
@@ -61,16 +34,31 @@ const typer = require('media-typer') as typeof import('media-typer')
 /**
  * Module exports.
  *
- * 2.1.0's object, built in its order. `satisfies` checks each function
- * against its public type above and compiles to nothing.
+ * 2.1.0's object, built in its order. `satisfies` checks each property
+ * against its public type (in the namespace at the end) and compiles to
+ * nothing.
+ *
+ * `export =` compiles to `module.exports = typeofrequest` alone, which tsc
+ * puts at the end of index.js. A file with an ES `export` (even of types
+ * only) would also get tsc's `__esModule` marker, which `import` then
+ * lists as a name; 2.1.0 has none. So the four properties are set on the
+ * function itself, and Node's `import`, which takes the names it lists
+ * from the text of index.js (cjs-module-lexer), finds them in the
+ * `module.exports.x =` lines, as in 2.1.0. At run time those lines write
+ * to the original exports object, which the final assignment replaces.
+ * test/property.js checks the names `import` lists.
  * @public
  */
 
-module.exports = typeofrequest satisfies TypeOfRequest
-module.exports.is = typeis satisfies Is
-module.exports.hasBody = hasbody satisfies HasBody
-module.exports.normalize = normalize satisfies Normalize
-module.exports.match = mimeMatch satisfies Match
+typeofrequest.is = typeis satisfies typeofrequest.Is
+typeofrequest.hasBody = hasbody satisfies typeofrequest.HasBody
+typeofrequest.normalize = normalize satisfies typeofrequest.Normalize
+typeofrequest.match = mimeMatch satisfies typeofrequest.Match
+module.exports.is = typeis
+module.exports.hasBody = hasbody
+module.exports.normalize = normalize
+module.exports.match = mimeMatch
+export = typeofrequest
 
 /**
  * Compare a `value` content-type with `types`.
@@ -275,4 +263,33 @@ function normalizeType(value: unknown): string | null {
   const type = contentType.parse(value as string, { parameters: false }).type
 
   return typer.test(type) ? type : null
+}
+
+/**
+ * The types this module exports, merged with the function (types only, so
+ * nothing is emitted).
+ * @public
+ */
+
+declare namespace typeofrequest {
+  /** The type of `typeis(req, types)`, the function this module exports. */
+  export interface TypeOfRequest {
+    (request: IncomingMessage, types: string[]): string | false | null
+    (request: IncomingMessage, ...types: string[]): string | false | null
+  }
+
+  /** The type of `typeis.is(mediaType, types)`. */
+  export interface Is {
+    (mediaType: string, types: string[]): string | false
+    (mediaType: string, ...types: string[]): string | false
+  }
+
+  /** The type of `typeis.hasBody(req)`. */
+  export type HasBody = (request: IncomingMessage) => boolean
+
+  /** The type of `typeis.normalize(type)`. */
+  export type Normalize = (type: string) => string | false
+
+  /** The type of `typeis.match(expected, actual)`. */
+  export type Match = (expected: false | string, actual: string) => boolean
 }

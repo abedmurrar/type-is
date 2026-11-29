@@ -9,6 +9,8 @@
     `match`, in 2.1.0's order), and a hand-written `index.d.ts` in the shape
     of `@types/type-is`
   * No `any`; the flattened types are rest parameters instead of `arguments`
+  * `import` sees the same names as in 2.1.0 (`default`, `hasBody`, `is`,
+    `match`, `module.exports` and `normalize`, no `__esModule`)
   * Requires Node.js 22 or newer
   * No `var` (Biome's `noVar` rule), in the source, the tests and the README
   * deps: the same as 2.1.0 (`content-type@^2.0.0`, `media-typer@^1.1.0`,

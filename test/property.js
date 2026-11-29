@@ -9,6 +9,7 @@
 
 const { describe, it } = require('node:test')
 const assert = require('node:assert')
+const { pathToFileURL } = require('node:url')
 const util = require('node:util')
 const fc = require('fast-check')
 const mimeTypes = require('mime-types')
@@ -446,8 +447,8 @@ describe('property: the same result as type-is 2.1.0', function () {
     assert.deepStrictEqual(describeExports(typeis), describeExports(reference))
 
     // what `import` sees: the same names (no `__esModule` among them)
-    const ours = await import(require.resolve('..'))
-    const theirs = await import(require.resolve('type-is-2.1.0'))
+    const ours = await import(pathToFileURL(require.resolve('..')).href)
+    const theirs = await import(pathToFileURL(require.resolve('type-is-2.1.0')).href)
     assert.deepStrictEqual(Object.keys(ours), Object.keys(theirs))
     assert.strictEqual(ours.default, typeis)
     assert.strictEqual(ours.is, typeis.is)
