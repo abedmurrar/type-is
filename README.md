@@ -1,12 +1,30 @@
 # type-is
 
-[![NPM Version][npm-version-image]][npm-url]
-[![NPM Downloads][npm-downloads-image]][npm-url]
-[![Node.js Version][node-version-image]][node-version-url]
-[![Build Status][ci-image]][ci-url]
-[![Test Coverage][coveralls-image]][coveralls-url]
+[![CI][ci-image]][ci-url]
 
 Infer the content-type of a request.
+
+## This fork
+
+This is [abedmurrar/type-is](https://github.com/abedmurrar/type-is), a fork
+of [jshttp/type-is](https://github.com/jshttp/type-is) used by
+[abedmurrar/express](https://github.com/abedmurrar/express). The `2.x`
+branch gives exactly the result type-is 2.1.0 gives, for every input, and
+throws the same errors (a property test checks it against the npm package,
+down to the order in which it reads the request, its headers and the list
+of types), and differs only in how it is built:
+
+  * strict TypeScript in `src/`, compiled to CommonJS (3.x is ESM-only;
+    this stays CommonJS), with a hand-written `index.d.ts` in the shape of
+    `@types/type-is`
+  * Node.js 22 or newer
+  * the same three dependencies as 2.1.0: `content-type` 2.x,
+    `media-typer` 1.x and `mime-types` 3.x
+  * tests on `node:test`, with 100% coverage
+
+`master` mirrors upstream.
+
+It is not published to npm: abedmurrar/express vendors it.
 
 ## Install
 
@@ -18,14 +36,16 @@ This is a [Node.js](https://nodejs.org/en/) module available through the
 $ npm install type-is
 ```
 
+(That installs upstream's package. This fork isn't on npm; see "This fork".)
+
 ## API
 
 ```js
-var http = require('http')
-var typeis = require('type-is')
+const http = require('http')
+const typeis = require('type-is')
 
 http.createServer(function (req, res) {
-  var istext = typeis(req, ['text/*'])
+  const istext = typeis(req, ['text/*'])
   res.end('you ' + (istext ? 'sent' : 'did not send') + ' me text')
 })
 ```
@@ -105,7 +125,7 @@ Each type in the `types` array can be one of the following:
 Some examples to illustrate the inputs and returned value:
 
 ```js
-var mediaType = 'application/json'
+const mediaType = 'application/json'
 
 typeis.is(mediaType, ['json']) // => 'json'
 typeis.is(mediaType, ['html', 'json']) // => 'json'
@@ -152,10 +172,10 @@ This includes two special mappings:
 ### Example body parser
 
 ```js
-var express = require('express')
-var typeis = require('type-is')
+const express = require('express')
+const typeis = require('type-is')
 
-var app = express()
+const app = express()
 
 app.use(function bodyParser (req, res, next) {
   if (!typeis.hasBody(req)) {
@@ -185,14 +205,5 @@ app.use(function bodyParser (req, res, next) {
 
 [MIT](LICENSE)
 
-[ci-image]: https://badgen.net/github/checks/jshttp/type-is/master?label=ci
-[ci-url]: https://github.com/jshttp/type-is/actions/workflows/ci.yml
-[coveralls-image]: https://badgen.net/coveralls/c/github/jshttp/type-is/master
-[coveralls-url]: https://coveralls.io/r/jshttp/type-is?branch=master
-[node-version-image]: https://badgen.net/npm/node/type-is
-[node-version-url]: https://nodejs.org/en/download
-[npm-downloads-image]: https://badgen.net/npm/dm/type-is
-[npm-url]: https://npmjs.org/package/type-is
-[npm-version-image]: https://badgen.net/npm/v/type-is
-[travis-image]: https://badgen.net/travis/jshttp/type-is/master
-[travis-url]: https://travis-ci.org/jshttp/type-is
+[ci-image]: https://github.com/abedmurrar/type-is/actions/workflows/ci.yml/badge.svg?branch=2.x
+[ci-url]: https://github.com/abedmurrar/type-is/actions/workflows/ci.yml
