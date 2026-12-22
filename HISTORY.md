@@ -21,6 +21,10 @@
     types
   * Tooling: Biome, TypeScript 7; ESLint, mocha, nyc, Coveralls and the
     CodeQL and Scorecard workflows are gone
+  * `hasBody` is true for an HTTP/2 request (Node's compatibility API) whose
+    stream didn't end with its headers (`req.stream.endAfterHeaders`), so
+    `typeis(req, types)` reads the type of an HTTP/2 body sent without
+    `content-length` (jshttp/type-is#36, by sogaani, closed unmerged)
 
 2.1.0 / 2026-05-13
 ==================
