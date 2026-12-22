@@ -12,7 +12,13 @@ of [jshttp/type-is](https://github.com/jshttp/type-is) used by
 branch gives exactly the result type-is 2.1.0 gives, for every input, and
 throws the same errors (a property test checks it against the npm package,
 down to the order in which it reads the request, its headers and the list
-of types), and differs only in how it is built:
+of types), with one change: `hasBody` is also true for an HTTP/2 request
+(Node's compatibility API) whose stream didn't end with its headers, since
+an HTTP/2 body needs no `content-length` or `transfer-encoding` (RFC 9113
+section 8.1.1). From jshttp/type-is#36 by sogaani, which upstream closed
+unmerged. Without it, `typeis(req, types)` gives `null` for such a body.
+
+It differs from 2.1.0 in how it is built too:
 
   * strict TypeScript in `src/`, compiled to CommonJS (3.x is ESM-only;
     this stays CommonJS), with a hand-written `index.d.ts` in the shape of
